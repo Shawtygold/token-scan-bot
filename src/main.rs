@@ -13,6 +13,7 @@ mod errors;
 struct Config {
     discord_token: String,
     moralis_api_key: String,
+    pg_db_url: String
 }
 
 impl Config {
@@ -24,9 +25,12 @@ impl Config {
 
         let moralis_api_key = env::var("MORALIS_API_KEY").expect("Missing Moralis Api Key");
 
+        let pg_db_url = env::var("POSTGRES_CONNECTION_STRING").expect("Missing Postgres Connection String");
+
         Ok(Self {
             discord_token,
             moralis_api_key,
+            pg_db_url
         })
     }
 }
@@ -41,7 +45,7 @@ async fn main() -> Result<(), Error> {
     let cfg = Config::load().await?;
 
     info!("Running discord bot");
-    bot::run(cfg.discord_token, cfg.moralis_api_key).await?;
+    bot::run(cfg.discord_token, cfg.moralis_api_key, cfg.pg_db_url).await?;
 
     Ok(())
 }

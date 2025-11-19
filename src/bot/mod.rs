@@ -1,4 +1,4 @@
-use crate::api::moralis::moralis_api_client::{self, MoralisApiClient};
+use crate::api::moralis::moralis_api_client::MoralisApiClient;
 use crate::{api::jupiter::jupiter_api_client::JupiterApiClient, db::database::Database};
 use anyhow::Result;
 use handlers::Handler;
@@ -17,7 +17,7 @@ type Context<'a> = poise::Context<'a, Data, Error>;
 mod commands;
 mod handlers;
 
-pub async fn run(discord_token: String, moralis_api_key: String) -> Result<(), anyhow::Error> {
+pub async fn run(discord_token: String, moralis_api_key: String, pg_db_url: String) -> Result<(), anyhow::Error> {
     let framework = poise::Framework::builder()
         .options(poise::FrameworkOptions {
             commands: vec![commands::ping()],
@@ -41,7 +41,7 @@ pub async fn run(discord_token: String, moralis_api_key: String) -> Result<(), a
         .await?;
 
     let database: Arc<Database> = Arc::new(Database::new(
-        "postgresql://postgres:CyfQRh0SGG5g4@localhost/TokenScansDB".to_string(),
+        pg_db_url,
     )?);
 
     let jupiter_api_client: Arc<JupiterApiClient> = Arc::new(JupiterApiClient::new());
